@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Venda</title>
+</head>
+<body>
+    <div class="venda-container">
+        <div>Nova Venda</div>
+        <div>
+            <h3>Usuario</h3>
+            <label for="usuario">Usuario</label>
+            <select id="buscarUsuario">
+                <option value="">Buscar usuario...</option>
+            </select>
+        </div>
+        
+        <div>
+            <h3>Produto</h3>
+            <label for="produto">Produto</label>
+            <select id="buscarProduto">
+                <option value="">Buscar produto...</option>
+            </select>
+
+            <br>
+            <input type="number" placeholder="Quantidade">
+            <button class="btn-remover">X</button>
+        </div>
+
+        <h3>Forma de Pagamento</h3>
+        <div>
+            <select id="buscarPagamento">
+                <option value="">Forma de Pagamento...</option>
+            </select>
+            <button class="btn-remover">X</button>
+        </div>
+
+        <button id="verEstoque">Ver estoque</button>
+        <p id="resultado"></p>
+
+        <button class="btn-adicionar">Adicionar Produto</button>
+        <button class="btn-finalizar">Finalizar Venda</button>
+    </div>
+
+
+</body>
+<script>
+    fetch('/vendas')
+    .then(response => response.json())
+    .then(data => {
+    const select = document.getElementById('buscarProduto');
+
+    data.forEach(produto => {
+        const option = document.createElement('option');
+        option.value = produto.NomeProduto;
+        option.textContent = produto.NomeProduto;
+        select.appendChild(option);
+    });
+    })
+    .catch(err => {
+    console.error('Erro ao carregar produtos:', err);
+    });
+
+
+    fetch('/usuarios')
+    .then(response => response.json())
+    .then(data => {
+    const select = document.getElementById('buscarUsuario');
+
+    data.forEach(usuario => {
+        const option = document.createElement('option');
+        option.value = usuario.Nome;
+        option.textContent = usuario.Nome;
+        select.appendChild(option);
+    });
+    })
+    .catch(err => {
+    console.error('Erro ao carregar usuarios:', err);
+    });
+
+    
+    fetch('/pagamento')
+    .then(response => response.json())
+    .then(data => {
+    const select = document.getElementById('buscarPagamento');
+
+    data.forEach(pagamento => {
+        const option = document.createElement('option');
+        option.value = pagamento.tipo_pagamento;
+        option.textContent = pagamento.tipo_pagamento;
+        select.appendChild(option);
+    });
+    })
+    .catch(err => {
+    console.error('Erro ao carregar pagamento:', err);
+    });
+
+    document.getElementById('verEstoque').addEventListener('click', () => {
+      const produtoSelecionado = document.getElementById('buscarProduto').value;
+      const resultadoDiv = document.getElementById('resultado');
+
+      fetch(`/estoque/${encodeURIComponent(produtoSelecionado)}`)
+        .then(res => {
+          if (!res.ok) throw new Error('Produto não encontrado');
+          return res.json();
+        })
+        .then(data => {
+          resultadoDiv.innerHTML = `
+            <strong>Produto:</strong> ${data.NomeProduto}<br>
+            <strong>Quantidade em estoque:</strong> ${data.Quantidade}
+          `;
+        })
+        .catch(err => {
+          resultadoDiv.innerHTML = `<span style="color:red;">Erro: ${err.message}</span>`;
+        });
+    });
+</script>
+</html>
